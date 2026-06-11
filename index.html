@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriMind — Nutrition & Mental Stress</title>
+  <style>
+    :root {
+      --green: #2d6a4f;
+      --green-light: #52b788;
+      --green-pale: #d8f3dc;
+      --accent: #40916c;
+      --yellow: #f9c74f;
+      --red: #e63946;
+      --bg: #f8fdf9;
+      --card: #ffffff;
+      --text: #1b1b2f;
+      --muted: #6b7280;
+      --border: #e2f0e7;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(45,106,79,0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+    }
+    .nav-brand { font-weight: 700; font-size: 1.15rem; color: var(--green); text-decoration: none; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.88rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--green); }
+
+    /* HERO */
+    .hero {
+      text-align: center; padding: 5rem 2rem 4rem;
+      background: linear-gradient(160deg, #edfaee 0%, #f8fdf9 60%);
+    }
+    .hero-badge {
+      display: inline-block; background: var(--green-pale); color: var(--green);
+      font-size: 0.8rem; font-weight: 600; padding: .3rem .9rem; border-radius: 999px; margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1.2rem; }
+    .hero h1 em { color: var(--green); font-style: normal; }
+    .hero p { max-width: 580px; margin: 0 auto 2.2rem; color: var(--muted); font-size: 1.05rem; }
+    .btn-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: .75rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; border: none; transition: transform .15s, box-shadow .15s; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(45,106,79,.2); }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; border: 2px solid var(--green); color: var(--green); }
+
+    /* STATS STRIP */
+    .stats-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem;
+      background: #fff; padding: 1.4rem 2rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .stat-chip {
+      display: flex; align-items: center; gap: .5rem;
+      background: var(--green-pale); border-radius: 999px; padding: .4rem 1rem; font-size: .85rem; font-weight: 500; color: var(--green);
+    }
+
+    /* SECTIONS */
+    section { padding: 4.5rem 2rem; }
+    .section-label { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .5rem; }
+    .section-title { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; margin-bottom: .7rem; }
+    .section-sub { color: var(--muted); max-width: 540px; margin-bottom: 2.5rem; font-size: .97rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ABSTRACT */
+    #about { background: #fff; }
+    .abstract-body { max-width: 700px; }
+    .abstract-body p { color: #374151; margin-bottom: 1rem; font-size: .97rem; }
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-top: 2.5rem; }
+    .pillar {
+      background: var(--green-pale); border-radius: var(--radius); padding: 1.3rem 1.4rem;
+    }
+    .pillar .icon { font-size: 1.6rem; margin-bottom: .5rem; }
+    .pillar strong { display: block; font-size: .95rem; margin-bottom: .3rem; }
+    .pillar p { font-size: .85rem; color: #374151; margin: 0; }
+
+    /* NUTRIENTS */
+    #nutrients { background: var(--bg); }
+    .nutrient-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
+    .nutrient-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.6rem; box-shadow: var(--shadow); transition: transform .2s;
+    }
+    .nutrient-card:hover { transform: translateY(-4px); }
+    .nutrient-icon { font-size: 2rem; margin-bottom: .7rem; }
+    .nutrient-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; }
+    .nutrient-card p { font-size: .88rem; color: var(--muted); margin-bottom: 1rem; }
+    .food-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .food-tag { font-size: .78rem; background: var(--green-pale); color: var(--green); padding: .25rem .65rem; border-radius: 999px; }
+
+    /* BENEFITS */
+    #benefits { background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%); color: #fff; }
+    #benefits .section-label { color: var(--green-light); }
+    #benefits .section-title { color: #fff; }
+    #benefits .section-sub { color: rgba(255,255,255,.7); }
+    .benefit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.4rem; }
+    .benefit-card {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 1.5rem; text-align: center;
+    }
+    .benefit-card .b-icon { font-size: 2rem; margin-bottom: .7rem; }
+    .benefit-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+    .benefit-card p { font-size: .85rem; color: rgba(255,255,255,.7); }
+
+    /* FOODS */
+    #foods { background: #fff; }
+    .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .food-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.3rem 1rem; text-align: center; transition: transform .2s, box-shadow .2s;
+    }
+    .food-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .food-card .f-icon { font-size: 2.2rem; margin-bottom: .5rem; }
+    .food-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: .3rem; }
+    .food-card p { font-size: .78rem; color: var(--muted); }
+    .avoid-box {
+      margin-top: 2rem; background: #fff3f3; border: 1px solid #fca5a5; border-radius: var(--radius);
+      padding: 1.3rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .avoid-box .av-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .avoid-box h4 { font-size: .95rem; font-weight: 700; color: var(--red); margin-bottom: .3rem; }
+    .avoid-box p { font-size: .85rem; color: #374151; }
+
+    /* CALCULATOR */
+    #calculator { background: var(--bg); }
+    .calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media(max-width:680px){ .calc-layout { grid-template-columns:1fr; } }
+    .calc-box {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 2rem; box-shadow: var(--shadow);
+    }
+    .calc-box h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .slider-group { margin-bottom: 1.4rem; }
+    .slider-label { display: flex; justify-content: space-between; font-size: .88rem; margin-bottom: .4rem; }
+    .slider-label span:last-child { font-weight: 700; color: var(--green); }
+    input[type=range] {
+      width: 100%; accent-color: var(--green); height: 6px; cursor: pointer;
+    }
+    .slider-minmax { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .2rem; }
+    .calc-btn {
+      width: 100%; background: var(--green); color: #fff; border: none;
+      border-radius: 999px; padding: .75rem; font-size: .95rem; font-weight: 700;
+      cursor: pointer; margin-top: .5rem; transition: background .2s;
+    }
+    .calc-btn:hover { background: var(--accent); }
+
+    .score-display { text-align: center; margin-bottom: 1.5rem; }
+    .score-ring {
+      width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--green-pale);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0 auto 1rem; font-size: 2rem; font-weight: 900; color: var(--green);
+      position: relative;
+    }
+    .score-ring .score-label { font-size: .7rem; font-weight: 600; color: var(--muted); }
+    .risk-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: #fef9c3; color: #854d0e; border-radius: 999px; padding: .35rem .9rem; font-size: .85rem; font-weight: 700;
+    }
+    .tips-list { margin-top: 1.2rem; list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .tips-list li { background: var(--green-pale); border-radius: 10px; padding: .6rem .9rem; font-size: .84rem; }
+
+    /* HABITS */
+    #habits { background: #fff; }
+    .habits-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .habits-progress { font-size: .9rem; color: var(--muted); }
+    .habits-progress strong { color: var(--green); }
+    .reset-btn {
+      background: transparent; border: 1.5px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: .4rem 1rem; font-size: .82rem; cursor: pointer; transition: all .2s;
+    }
+    .reset-btn:hover { border-color: var(--green); color: var(--green); }
+    .habits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .9rem; }
+    .habit-item {
+      display: flex; align-items: center; gap: .9rem;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: .9rem 1rem;
+      cursor: pointer; transition: all .2s; user-select: none;
+    }
+    .habit-item.done { background: var(--green-pale); border-color: var(--green-light); }
+    .habit-check {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .75rem; transition: all .2s;
+    }
+    .habit-item.done .habit-check { background: var(--green); border-color: var(--green); color: #fff; }
+    .habit-text { font-size: .88rem; }
+    .habit-item.done .habit-text { color: var(--green); font-weight: 600; }
+
+    /* FOOTER */
+    footer {
+      background: #1b4332; color: rgba(255,255,255,.7); text-align: center;
+      padding: 2.5rem 1rem; font-size: .85rem;
+    }
+    footer strong { color: #fff; font-size: 1.05rem; }
+    footer p { margin-top: .4rem; }
+
+    @media(max-width:640px){
+      nav { padding: 0 1rem; }
+      .nav-links { gap: .8rem; }
+      .nav-links a { font-size: .78rem; }
+      section { padding: 3rem 1.2rem; }
+    }
+  </style>
+</head>
+<body id="top">
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#top">NutriMind 🧠</a>
+  <ul class="nav-links">
+    <li><a href="#about">Abstract</a></li>
+    <li><a href="#nutrients">Nutrients</a></li>
+    <li><a href="#benefits">Benefits</a></li>
+    <li><a href="#foods">Foods</a></li>
+    <li><a href="#calculator">Stress Check</a></li>
+    <li><a href="#habits">Daily Habits</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🌿 Academic Research Project</div>
+  <h1>Eat well,<br><em>stress less</em></h1>
+  <p>Discover how the right nutrients and daily food choices can lower cortisol, sharpen focus, and transform your relationship with stress — from the inside out.</p>
+  <div class="btn-row">
+    <a href="#nutrients" class="btn btn-primary">🔬 Explore the science</a>
+    <a href="#calculator" class="btn btn-outline">📊 Check my stress</a>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-chip">🦠 90% of serotonin made in gut</div>
+  <div class="stat-chip">💧 2–3 L daily water goal</div>
+  <div class="stat-chip">😴 7–9 hrs optimal sleep for recovery</div>
+  <div class="stat-chip">🧬 70% mood linked to gut health</div>
+</div>
+
+<!-- ABSTRACT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label">📋 Abstract</div>
+    <h2 class="section-title">Why food and stress are deeply connected</h2>
+    <div class="abstract-body">
+      <p>Mental stress affects millions of people worldwide, yet one of the most powerful tools for managing it sits on your plate. Research consistently shows that nutritional deficiencies can amplify anxiety, worsen mood, and impair cognitive resilience.</p>
+      <p>This project explores the bi-directional relationship between diet and the stress response — how specific nutrients regulate cortisol, support neurotransmitter synthesis, and protect the brain from chronic stress damage.</p>
+      <p>The gut-brain axis is a key pathway: your intestinal microbiome produces neurotransmitters that directly influence mood, anxiety, and even the body's ability to tolerate stress. What you eat shapes that ecosystem every single day.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="icon">🔥</div>
+        <strong>Anti-inflammatory eating</strong>
+        <p>Chronic stress drives systemic inflammation. Omega-3s, berries, and leafy greens help counteract this cycle.</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">📈</div>
+        <strong>Blood sugar stability</strong>
+        <p>Glucose spikes and crashes worsen anxiety and irritability. Complex carbs, fibre, and protein are key.</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">🦠</div>
+        <strong>Gut microbiome support</strong>
+        <p>Probiotic-rich foods nourish the gut-brain axis, boosting serotonin and GABA production.</p>
+      </div>
+      <div class="pillar">
+        <div class="icon">⚡</div>
+        <strong>Adrenal nourishment</strong>
+        <p>Stress hormones rapidly deplete vitamin C and magnesium — replenishing these is essential during high-stress periods.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUTRIENTS -->
+<section id="nutrients">
+  <div class="container">
+    <div class="section-label">🔬 Key Nutrients</div>
+    <h2 class="section-title">Five nutrients your brain needs most</h2>
+    <p class="section-sub">Deficiencies in these nutrients are directly associated with heightened anxiety, poor sleep, and reduced stress resilience.</p>
+    <div class="nutrient-cards">
+      <div class="nutrient-card">
+        <div class="nutrient-icon">🐟</div>
+        <h3>Omega-3 fatty acids</h3>
+        <p>EPA and DHA reduce neuroinflammation, lower cortisol output, and support the fluidity of brain cell membranes — enabling faster, more efficient nerve signalling.</p>
+        <div class="food-tags">
+          <span class="food-tag">🐠 Salmon</span><span class="food-tag">🥜 Walnuts</span>
+          <span class="food-tag">🌿 Flaxseeds</span><span class="food-tag">🐟 Sardines</span>
+        </div>
+      </div>
+      <div class="nutrient-card">
+        <div class="nutrient-icon">⚡</div>
+        <h3>Magnesium</h3>
+        <p>Often called nature's relaxant — magnesium regulates the HPA (stress) axis, relaxes muscles, reduces blood pressure, and improves sleep quality during periods of high stress.</p>
+        <div class="food-tags">
+          <span class="food-tag">🌿 Spinach</span><span class="food-tag">🎃 Pumpkin seeds</span>
+          <span class="food-tag">🍫 Dark chocolate</span><span class="food-tag">🥑 Avocado</span>
+        </div>
+      </div>
+      <div class="nutrient-card">
+        <div class="nutrient-icon">☀️</div>
+        <h3>Vitamin D</h3>
+        <p>Vitamin D receptors are found throughout the brain. Deficiency strongly correlates with depression and anxiety, and it plays a direct role in serotonin and dopamine synthesis.</p>
+        <div class="food-tags">
+          <span class="food-tag">🥚 Egg yolks</span><span class="food-tag">🥛 Fortified milk</span>
+          <span class="food-tag">🍄 Mushrooms</span><span class="food-tag">☀️ Sunlight</span>
+        </div>
+      </div>
+      <div class="nutrient-card">
+        <div class="nutrient-icon">🧬</div>
+        <h3>B vitamins (B6, B9, B12)</h3>
+        <p>B vitamins are cofactors in neurotransmitter production — serotonin, dopamine, and GABA all rely on them. Low B12 is strongly linked to anxiety and brain fog.</p>
+        <div class="food-tags">
+          <span class="food-tag">🥚 Eggs</span><span class="food-tag">🥬 Leafy greens</span>
+          <span class="food-tag">🫘 Legumes</span><span class="food-tag">🍗 Chicken</span>
+        </div>
+      </div>
+      <div class="nutrient-card">
+        <div class="nutrient-icon">🛡️</div>
+        <h3>Vitamin C</h3>
+        <p>The adrenal glands (which produce cortisol) contain the highest concentration of vitamin C in the body. Stress rapidly depletes it — replenishing daily helps blunt cortisol spikes.</p>
+        <div class="food-tags">
+          <span class="food-tag">🫑 Bell peppers</span><span class="food-tag">🍊 Citrus</span>
+          <span class="food-tag">🥝 Kiwi</span><span class="food-tag">🍓 Strawberries</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="container">
+    <div class="section-label">✨ Benefits</div>
+    <h2 class="section-title">What good nutrition actually does</h2>
+    <p class="section-sub">When you consistently eat to support your brain and stress system, these are the measurable improvements people experience.</p>
+    <div class="benefit-grid">
+      <div class="benefit-card">
+        <div class="b-icon">😊</div>
+        <h3>Better mood</h3>
+        <p>Stable neurotransmitter levels reduce mood swings, irritability, and low-grade sadness throughout the day.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="b-icon">🧠</div>
+        <h3>Sharper focus</h3>
+        <p>Optimal blood sugar and B vitamins support working memory, attention, and cognitive speed under pressure.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="b-icon">😴</div>
+        <h3>Deeper sleep</h3>
+        <p>Magnesium, tryptophan, and low evening caffeine promote restful, restorative sleep — the foundation of stress recovery.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="b-icon">⚡</div>
+        <h3>Sustained energy</h3>
+        <p>Steady blood glucose and iron levels prevent energy crashes, mid-afternoon slumps, and fatigue-driven stress spikes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOODS -->
+<section id="foods">
+  <div class="container">
+    <div class="section-label">🍽️ Stress-Relief Foods</div>
+    <h2 class="section-title">Foods that fight back against stress</h2>
+    <p class="section-sub">These ten whole foods are backed by research as powerful allies for reducing cortisol and supporting mental health.</p>
+    <div class="food-grid">
+      <div class="food-card"><div class="f-icon">🍌</div><h4>Bananas</h4><p>Rich in B6 and tryptophan — both directly support serotonin production</p></div>
+      <div class="food-card"><div class="f-icon">🥑</div><h4>Avocado</h4><p>Healthy fats + potassium help steady blood pressure during stressful episodes</p></div>
+      <div class="food-card"><div class="f-icon">🫐</div><h4>Blueberries</h4><p>Antioxidants protect neurons from oxidative damage caused by chronic stress</p></div>
+      <div class="food-card"><div class="f-icon">🐟</div><h4>Fatty fish</h4><p>Omega-3s lower cortisol, reduce inflammation, and support mood regulation</p></div>
+      <div class="food-card"><div class="f-icon">🥜</div><h4>Nuts & seeds</h4><p>Magnesium, zinc, and selenium provide nervous system support throughout the day</p></div>
+      <div class="food-card"><div class="f-icon">🍫</div><h4>Dark chocolate</h4><p>Flavonoids improve cerebral blood flow; also reduces cortisol in clinical studies</p></div>
+      <div class="food-card"><div class="f-icon">🥛</div><h4>Yogurt</h4><p>Probiotics nourish the gut microbiome, directly influencing the brain via the vagus nerve</p></div>
+      <div class="food-card"><div class="f-icon">🍵</div><h4>Green tea</h4><p>L-theanine promotes calm, focused alertness — without the cortisol spike of coffee</p></div>
+      <div class="food-card"><div class="f-icon">🌿</div><h4>Spinach</h4><p>Packed with magnesium and folate — both depleted rapidly during high-stress periods</p></div>
+      <div class="food-card"><div class="f-icon">🫚</div><h4>Olive oil</h4><p>Oleocanthal acts as a natural anti-inflammatory, protecting brain tissue long-term</p></div>
+    </div>
+    <div class="avoid-box">
+      <div class="av-icon">⚠️</div>
+      <div>
+        <h4>Foods that worsen stress — limit or avoid</h4>
+        <p>Ultra-processed food, refined sugar, excess caffeine (4+ cups), alcohol, and energy drinks all spike cortisol, disrupt sleep, deplete key nutrients, and create a physiological stress response that compounds mental stress. These are not inherently forbidden — but they are counterproductive when stress is already high.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="container">
+    <div class="section-label">📊 Stress Assessment</div>
+    <h2 class="section-title">How stressed are your habits making you?</h2>
+    <p class="section-sub">Adjust the sliders to match your current lifestyle. The tool calculates your nutritional stress risk score in real time.</p>
+    <div class="calc-layout">
+      <div class="calc-box">
+        <h3>⚙️ Your daily habits</h3>
+        <div class="slider-group">
+          <div class="slider-label"><span>😴 Sleep per night</span><span id="sleepVal">7 hrs</span></div>
+          <input type="range" id="sleep" min="0" max="12" step="0.5" value="7">
+          <div class="slider-minmax"><span>0 hrs</span><span>12 hrs</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>💧 Water intake</span><span id="waterVal">1.5 L</span></div>
+          <input type="range" id="water" min="0" max="4" step="0.25" value="1.5">
+          <div class="slider-minmax"><span>0 L</span><span>4 L</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>🏃 Exercise days / week</span><span id="exerciseVal">2 days</span></div>
+          <input type="range" id="exercise" min="0" max="7" step="1" value="2">
+          <div class="slider-minmax"><span>0 days</span><span>7 days</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>🥦 Fruit & veg servings / day</span><span id="vegVal">3</span></div>
+          <input type="range" id="veg" min="0" max="10" step="1" value="3">
+          <div class="slider-minmax"><span>0</span><span>10</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>☕ Caffeinated drinks / day</span><span id="caffeineVal">2 cups</span></div>
+          <input type="range" id="caffeine" min="0" max="8" step="1" value="2">
+          <div class="slider-minmax"><span>0</span><span>8 cups</span></div>
+        </div>
+        <button class="calc-btn" onclick="calculateScore()">📊 Recalculate score</button>
+      </div>
+      <div class="calc-box">
+        <h3>📋 Your stress risk profile</h3>
+        <div class="score-display">
+          <div class="score-ring" id="scoreRing">
+            <span id="scoreNum">30</span>
+            <span class="score-label">/100 risk</span>
+          </div>
+          <div class="risk-badge" id="riskBadge">🟡 Moderate</div>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem;" id="riskDesc">A few tweaks could meaningfully reduce your stress load and improve resilience.</p>
+        <ul class="tips-list" id="tipsList">
+          <li>💡 Personalised tips will appear here based on your inputs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HABITS -->
+<section id="habits">
+  <div class="container">
+    <div class="section-label">✅ Daily Habits</div>
+    <h2 class="section-title">Your wellness checklist</h2>
+    <p class="section-sub">Tap each habit you've completed today. Small consistent actions compound into major resilience over time.</p>
+    <div class="habits-header">
+      <div class="habits-progress"><strong id="doneCount">0</strong> of 10 done</div>
+      <button class="reset-btn" onclick="resetHabits()">🔄 Reset day</button>
+    </div>
+    <div class="habits-grid" id="habitsGrid"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>NutriMind 🧠</strong>
+  <p>Role of Nutrition in Managing Mental Stress — Academic Project 2025</p>
+  <p style="margin-top:.5rem;">Built with 🌿 for better mental health</p>
+</footer>
+
+<script>
+  // Slider live labels
+  const sliders = [
+    {id:'sleep', label:'sleepVal', suffix:' hrs'},
+    {id:'water', label:'waterVal', suffix:' L'},
+    {id:'exercise', label:'exerciseVal', suffix:' days'},
+    {id:'veg', label:'vegVal', suffix:''},
+    {id:'caffeine', label:'caffeineVal', suffix:' cups'}
+  ];
+  sliders.forEach(({id,label,suffix})=>{
+    const el = document.getElementById(id);
+    el.addEventListener('input',()=>{
+      document.getElementById(label).textContent = el.value + suffix;
+    });
+  });
+
+  // Score calculator
+  function calculateScore(){
+    const sleep = parseFloat(document.getElementById('sleep').value);
+    const water = parseFloat(document.getElementById('water').value);
+    const exercise = parseFloat(document.getElementById('exercise').value);
+    const veg = parseFloat(document.getElementById('veg').value);
+    const caffeine = parseFloat(document.getElementById('caffeine').value);
+
+    let score = 0;
+    // Sleep: 7-9 ideal = 0, <6 or <5 = high
+    if(sleep < 5) score += 30;
+    else if(sleep < 6) score += 20;
+    else if(sleep < 7) score += 10;
+    else if(sleep > 9) score += 5;
+    // Water
+    if(water < 1) score += 20;
+    else if(water < 1.5) score += 12;
+    else if(water < 2) score += 6;
+    // Exercise
+    if(exercise === 0) score += 20;
+    else if(exercise < 3) score += 10;
+    else if(exercise >= 5) score -= 5;
+    // Veg
+    if(veg < 2) score += 20;
+    else if(veg < 4) score += 8;
+    else if(veg >= 7) score -= 5;
+    // Caffeine
+    if(caffeine > 5) score += 20;
+    else if(caffeine > 3) score += 10;
+    else if(caffeine > 2) score += 4;
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+
+    document.getElementById('scoreNum').textContent = score;
+    const ring = document.getElementById('scoreRing');
+    const badge = document.getElementById('riskBadge');
+    const desc = document.getElementById('riskDesc');
+    const tipsList = document.getElementById('tipsList');
+
+    let level, color, descText, tips;
+    if(score <= 25){
+      level='🟢 Low'; color='#16a34a'; descText='Great work! Your habits are well-aligned with nutritional stress resilience.';
+      tips = ['✅ Keep up your consistent sleep schedule.','✅ Your hydration looks solid — maintain it.','✅ Regular exercise is working hard for your cortisol levels.'];
+    } else if(score <= 55){
+      level='🟡 Moderate'; color='#ca8a04'; descText='A few tweaks could meaningfully reduce your stress load and improve resilience.';
+      tips = [];
+      if(sleep<7) tips.push('😴 Aim for 7–8 hrs of sleep to lower cortisol overnight.');
+      if(water<2) tips.push('💧 Try to reach 2 L of water daily for adrenal support.');
+      if(exercise<3) tips.push('🏃 Add 1–2 more active days per week to boost endorphins.');
+      if(veg<5) tips.push('🥦 Increase fruit & veg servings for more B vitamins and antioxidants.');
+      if(caffeine>3) tips.push('☕ Reduce caffeine — swap one cup for green tea or water.');
+      if(!tips.length) tips.push('💡 Small improvements across sleep, hydration, and movement will compound.');
+    } else {
+      level='🔴 High'; color='#dc2626'; descText='Your current habits are likely contributing to elevated stress hormones. Prioritise key changes below.';
+      tips = [];
+      if(sleep<6) tips.push('🚨 Sleep deprivation dramatically elevates cortisol. Prioritise 7+ hrs.');
+      if(water<1) tips.push('🚨 You are likely chronically dehydrated. Start with a glass every 2 hrs.');
+      if(exercise===0) tips.push('⚡ Even a 20-min walk daily can lower cortisol by up to 15%.');
+      if(veg<3) tips.push('🥗 Add leafy greens and berries daily to fight stress-induced inflammation.');
+      if(caffeine>4) tips.push('☕ High caffeine intake is spiking your cortisol — cut back gradually.');
+      if(!tips.length) tips.push('💡 Work on all areas simultaneously: sleep, water, movement, and nutrition.');
+    }
+
+    ring.style.borderColor = color;
+    document.getElementById('scoreNum').style.color = color;
+    badge.textContent = level;
+    badge.style.background = score<=25 ? '#dcfce7' : score<=55 ? '#fef9c3' : '#fee2e2';
+    badge.style.color = color;
+    desc.textContent = descText;
+    tipsList.innerHTML = tips.map(t=>`<li>${t}</li>`).join('');
+  }
+
+  // Run on load
+  calculateScore();
+
+  // Habits
+  const habitData = [
+    {icon:'😴', text:'Slept 7–9 hours last night'},
+    {icon:'💧', text:'Drank 2+ litres of water'},
+    {icon:'🥦', text:'Ate 5 servings of fruit & veg'},
+    {icon:'🐟', text:'Had an omega-3 rich food'},
+    {icon:'🏃', text:'Did 20+ minutes of exercise'},
+    {icon:'🧘', text:'Practised mindfulness or breathing'},
+    {icon:'☕', text:'Kept caffeine under 3 cups'},
+    {icon:'🍫', text:'Had a small piece of dark chocolate'},
+    {icon:'🌿', text:'Ate a probiotic food (yogurt, kefir)'},
+    {icon:'📵', text:'Had 30 min of screen-free wind-down'}
+  ];
+
+  let done = new Set();
+
+  function renderHabits(){
+    const grid = document.getElementById('habitsGrid');
+    grid.innerHTML = habitData.map((h,i)=>`
+      <div class="habit-item ${done.has(i)?'done':''}" onclick="toggleHabit(${i})">
+        <div class="habit-check">${done.has(i)?'✓':''}</div>
+        <div class="habit-text">${h.icon} ${h.text}</div>
+      </div>
+    `).join('');
+    document.getElementById('doneCount').textContent = done.size;
+  }
+
+  function toggleHabit(i){
+    if(done.has(i)) done.delete(i); else done.add(i);
+    renderHabits();
+  }
+
+  function resetHabits(){
+    done.clear();
+    renderHabits();
+  }
+
+  renderHabits();
+</script>
+</body>
+</html>
